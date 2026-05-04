@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // --- Student Validation ---
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'code', 'name', 'studentClass', 'rank'])
+        && data.keys().size() >= 5 && data.keys().size() <= 6
+        && data.id is string && data.id.size() <= 128
+        && data.code is string && data.code.size() <= 64
+        && data.name is string && data.name.size() <= 200
+        && data.studentClass is string && data.studentClass.size() <= 100
+        && data.rank is number
+        && (!data.keys().hasAny(['photo']) || (data.photo is string && data.photo.size() <= 2000000)); // Max 2MB for data URL
+    }
+
+    match /students/{studentId} {
+      allow read: if true; // Public list
+      allow create: if isValidId(studentId) && isValidStudent(incoming()) && incoming().id == studentId;
+      allow update: if isValidStudent(incoming()) 
+        && incoming().id == existing().id 
+        && incoming().code == existing().code // Immutable fields
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'studentClass', 'photo', 'rank'])
+        );
+      allow delete: if true; // Simplified for this prototype
+    }
+
+    // --- Attendance Validation ---
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'studentId', 'date', 'entryTime', 'status'])
+        && data.keys().size() >= 5 && data.keys().size() <= 6
+        && data.id is string && data.id.size() <= 128
+        && data.studentId is string && data.studentId.size() <= 128
+        && data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.entryTime is string
+        && data.status in ['PRESENT', 'EXITED', 'BLOCKED']
+        && (!data.keys().hasAny(['exitTime']) || data.exitTime is string);
+    }
+
+    match /attendance/{logId} {
+      allow read: if true;
+      allow create: if isValidId(logId) && isValidAttendance(incoming()) && incoming().id == logId;
+      allow update: if isValidAttendance(incoming())
+        && incoming().id == existing().id
+        && incoming().studentId == existing().studentId
+        && (
+          // Action: Mark Exit
+          (incoming().status == 'EXITED' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'exitTime'])) ||
+          // Action: Manual Toggle (Correction)
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'exitTime', 'entryTime'])
+        );
+      allow delete: if true;
+    }
+  }
+}

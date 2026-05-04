@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Represents a student in the MCC x Vionix program.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID of the student." },
+        "code": { "type": "string", "description": "The student's QR code/identifier." },
+        "name": { "type": "string", "description": "The student's full name." },
+        "studentClass": { "type": "string", "description": "The class the student is enrolled in." },
+        "photo": { "type": "string", "description": "The student's profile photo (data URL or URL)." },
+        "rank": { "type": "number", "description": "The student's rank." }
+      },
+      "required": ["id", "code", "name", "studentClass", "rank"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Represents an attendance event for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID of the log." },
+        "studentId": { "type": "string", "description": "The ID of the student." },
+        "date": { "type": "string", "description": "The ISO date (YYYY-MM-DD)." },
+        "entryTime": { "type": "string", "description": "The time the student entered." },
+        "exitTime": { "type": "string", "description": "The time the student exited." },
+        "status": { 
+          "type": "string", 
+          "enum": ["PRESENT", "EXITED", "BLOCKED"],
+          "description": "The status of the attendance."
+        }
+      },
+      "required": ["id", "studentId", "date", "entryTime", "status"]
+    }
+  },
+  "firestore": {
+    "students": {
+      "schema": "Student",
+      "description": "A collection of students."
+    },
+    "attendance": {
+      "schema": "AttendanceLog",
+      "description": "A collection of attendance logs."
+    }
+  }
+}

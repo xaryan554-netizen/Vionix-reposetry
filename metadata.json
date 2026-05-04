@@ -1,0 +1,7 @@
+{
+  "name": "MCC x Vionix",
+  "description": "Smart QR Attendance and Student Management System for MCC x Vionix.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

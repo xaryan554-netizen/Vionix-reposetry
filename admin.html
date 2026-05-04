@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | MCC x Vionix</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body class="light-mode admin-page">
+    <div class="app-container admin-container">
+        <header class="admin-header">
+            <div class="header-left">
+                <a href="index.html" class="btn-icon-back">
+                    <i data-lucide="arrow-left"></i>
+                </a>
+                <h1>Admin Control</h1>
+            </div>
+            <button id="theme-toggle" class="btn-theme">
+                <i data-lucide="moon" id="theme-icon"></i>
+            </button>
+        </header>
+
+        <!-- Quick Stats -->
+        <div class="admin-stats-grid">
+            <div class="stat-mini-card">
+                <span class="mini-label">Total Students</span>
+                <span id="total-students" class="mini-value">0</span>
+            </div>
+            <div class="stat-mini-card">
+                <span class="mini-label">Present Today</span>
+                <span id="present-today" class="mini-value text-green">0</span>
+            </div>
+        </div>
+
+        <!-- QR Scanner Section -->
+        <div class="scanner-section">
+            <div class="section-header">
+                <h3><i data-lucide="qr-code"></i> Attendance Scanner</h3>
+                <button id="toggle-scanner" class="btn-scanner-toggle">Start Scanner</button>
+            </div>
+            <div id="reader" class="qr-reader-container"></div>
+            <div id="scan-feedback" class="scan-feedback hidden"></div>
+        </div>
+
+        <!-- Student List -->
+        <div class="student-list-section">
+            <div class="section-header">
+                <h3><i data-lucide="users"></i> Coaching Roster</h3>
+                <div class="search-wrap">
+                    <input type="text" id="student-search" placeholder="Search by name or ID...">
+                </div>
+            </div>
+            
+            <div id="student-cards-grid" class="student-cards-grid">
+                <!-- Cards injected here -->
+            </div>
+            
+            <div id="admin-empty-state" class="empty-state hidden">
+                <i data-lucide="user-plus" size="48"></i>
+                <p>No students found. Add your first student!</p>
+            </div>
+        </div>
+
+        <!-- Add Student FAB -->
+        <button id="open-add-modal" class="fab-btn" title="Add Student">
+            <i data-lucide="plus"></i>
+        </button>
+
+        <!-- Add/Edit Student Modal -->
+        <div id="student-modal" class="modal hidden">
+            <div class="modal-content admin-modal">
+                <div class="modal-header">
+                    <h2 id="modal-title">New Student</h2>
+                    <button class="btn-close-modal" id="close-student-modal">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+
+                <form id="student-form" class="admin-form">
+                    <input type="hidden" id="edit-id">
+                    
+                    <!-- Camera Preview -->
+                    <div class="photo-capture-section">
+                        <div id="camera-container" class="camera-container hidden">
+                            <video id="camera-stream" autoplay playsinline></video>
+                            <canvas id="photo-canvas" class="hidden"></canvas>
+                            <div class="camera-controls">
+                                <button type="button" id="capture-btn" class="btn-capture"></button>
+                            </div>
+                        </div>
+                        <div id="photo-preview-wrap" class="photo-preview-wrap">
+                            <img id="form-photo-preview" src="https://api.dicebear.com/7.x/avataaars/svg?seed=new" alt="Preview">
+                            <button type="button" id="start-camera" class="btn-start-camera">
+                                <i data-lucide="camera"></i>
+                                Capture Photo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" id="form-name" placeholder="Enter name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Student ID</label>
+                            <input type="text" id="form-id" placeholder="MCC-2024-XXX" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Class/Batch</label>
+                            <input type="text" id="form-class" placeholder="e.g. Batch Alpha">
+                        </div>
+                        <div class="input-group">
+                            <label>Rank</label>
+                            <select id="form-rank">
+                                <option value="Standard">Standard</option>
+                                <option value="Gold Member">Gold Member</option>
+                                <option value="Platinum Member">Platinum Member</option>
+                                <option value="President">President</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary-full mt-2" id="save-student-btn">Save Student</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
